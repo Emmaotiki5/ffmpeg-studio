@@ -1,0 +1,14 @@
+{
+  "name": "ffmpeg-studio",
+  "version": "1.0.0",
+  "description": "Visual dark Fluent desktop studio for FFmpeg video, audio, compression, trimming, and GIF creation",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": ["ffmpeg", "video", "audio", "gif", "converter", "windows", "electron"],
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

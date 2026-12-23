@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>FFmpeg Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="4" width="20" height="16" rx="3"/>
+          <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <span class="brand-name">FFmpeg Studio</span>
+      <span class="env-pill" id="envPill">Checking FFmpeg…</span>
+    </div>
+    <button class="btn btn-accent btn-xs hidden" id="installFfmpegBtn">Install FFmpeg (WinGet)</button>
+  </header>
+
+  <div class="app-shell">
+    <!-- Left Mode Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-label">WORKFLOWS</div>
+      <button class="mode-btn active" data-mode="convert">Convert</button>
+      <button class="mode-btn" data-mode="compress">Compress</button>
+      <button class="mode-btn" data-mode="trim">Trim / Cut</button>
+      <button class="mode-btn" data-mode="gif">GIF Maker</button>
+      <button class="mode-btn" data-mode="audio">Extract Audio</button>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <!-- Input Dropzone -->
+      <section class="dropzone" id="dropzone">
+        <div class="drop-icon">🎬</div>
+        <div class="drop-text">
+          <strong id="inputName">Drop a video or audio file here</strong>
+          <span id="inputMeta">or click Browse to select a media file</span>
+        </div>
+        <button class="btn btn-ghost" id="browseInputBtn">Browse</button>
+      </section>
+
+      <!-- Mode Settings Card -->
+      <section class="panel">
+        <h2 id="modeTitle">Convert Media</h2>
+
+        <!-- Convert -->
+        <div class="mode-fields" data-panel="convert">
+          <div class="field-grid">
+            <label class="field">
+              <span>Output Format</span>
+              <select id="convertFormat">
+                <option value="mp4">MP4 (H.264 / AAC)</option>
+                <option value="mkv">MKV (H.264 / Copy Audio)</option>
+                <option value="webm">WebM (VP9 / Opus)</option>
+                <option value="mov">MOV (H.264 / AAC)</option>
+                <option value="mp3">MP3 Audio</option>
+                <option value="wav">WAV (Lossless)</option>
+                <option value="flac">FLAC (Lossless)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Encoding Preset</span>
+              <select id="convertPreset">
+                <option value="ultrafast">Ultrafast</option>
+                <option value="fast">Fast</option>
+                <option value="medium" selected>Medium (Balanced)</option>
+                <option value="slow">Slow (Best Compression)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Compress -->
+        <div class="mode-fields hidden" data-panel="compress">
+          <div class="field-grid">
+            <label class="field">
+              <span>Quality (CRF: <strong id="crfValue">24</strong> — lower is sharper)</span>
+              <input id="compressCrf" type="range" min="18" max="35" value="24" />
+            </label>
+            <label class="field">
+              <span>Resolution Scale</span>
+              <select id="compressScale">
+                <option value="original">Original Resolution</option>
+                <option value="1080">1080p (Full HD)</option>
+                <option value="720">720p (HD)</option>
+                <option value="480">480p (SD)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Trim -->
+        <div class="mode-fields hidden" data-panel="trim">
+          <div class="field-grid">
+            <label class="field">
+              <span>Start Time (e.g. 00:00:10)</span>
+              <input id="trimStart" type="text" placeholder="00:00:00" />
+            </label>
+            <label class="field">
+              <span>Duration (e.g. 00:00:30)</span>
+              <input id="trimDuration" type="text" placeholder="00:00:30" />
+            </label>
+          </div>
+          <label class="check-row">
+            <input id="trimCopy" type="checkbox" checked />
+            <span>Stream copy (instant, lossless cut without re-encoding)</span>
+          </label>
+        </div>
+
+        <!-- GIF -->
+        <div class="mode-fields hidden" data-panel="gif">
+          <div class="field-grid">
+            <label class="field">
+              <span>Start Time</span>
+              <input id="gifStart" type="text" placeholder="00:00:00" />
+            </label>
+            <label class="field">
+              <span>Duration (seconds or HH:MM:SS)</span>
+              <input id="gifDuration" type="text" placeholder="5" value="5" />
+            </label>
+            <label class="field">
+              <span>FPS</span>
+              <input id="gifFps" type="number" min="5" max="30" value="12" />
+            </label>
+            <label class="field">
+              <span>Width (px)</span>
+              <input id="gifWidth" type="number" min="160" max="1280" step="20" value="480" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Audio -->
+        <div class="mode-fields hidden" data-panel="audio">
+          <div class="field-grid">
+            <label class="field">
+              <span>Audio Format</span>
+              <select id="audioFormat">
+                <option value="mp3">MP3</option>
+                <option value="m4a">M4A (AAC)</option>
+                <option value="wav">WAV (Lossless)</option>
+                <option value="flac">FLAC (Lossless)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Bitrate</span>
+              <select id="audioBitrate">
+                <option value="128k">128 kbps</option>
+                <option value="192k" selected>192 kbps</option>
+                <option value="256k">256 kbps</option>
+                <option value="320k">320 kbps</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Output Path -->
+        <div class="output-row">
+          <input id="outputPathInput" type="text" placeholder="Output file path…" />
+          <button class="btn btn-ghost" id="browseOutputBtn">Save As…</button>
+        </div>
+
+        <!-- Command Preview -->
+        <div class="cmd-box">
+          <div class="cmd-header">
+            <span>COMMAND PREVIEW</span>
+            <button class="btn btn-ghost btn-xs" id="copyCmdBtn">Copy</button>
+          </div>
+          <code id="cmdPreview">ffmpeg -y -i input.mp4 output.mp4</code>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+          <div class="metrics" id="progressMetrics">Ready</div>
+          <div class="action-btns">
+            <button class="btn btn-ghost hidden" id="revealBtn">Show in Folder</button>
+            <button class="btn btn-danger hidden" id="cancelBtn">Cancel</button>
+            <button class="btn btn-primary" id="runBtn">Start Processing</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Console -->
+      <section class="console-card">
+        <div class="console-head">
+          <span>LIVE OUTPUT</span>
+          <button class="btn btn-ghost btn-xs" id="clearLogBtn">Clear</button>
+        </div>
+        <pre id="consoleLog">Drop a file, choose a workflow, and click Start Processing.</pre>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <script src="app.js"></script>
+</body>
+</html>
